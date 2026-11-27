@@ -1,0 +1,39 @@
+{
+  "info": {
+    "name": "Atelier API Gateway",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "gateway", "value": "http://localhost:8085" }],
+  "item": [
+    {
+      "name": "Candidat - GET par ID (via Gateway)",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{gateway}}/candidat/1", "host": ["{{gateway}}"], "path": ["candidat", "1"] } },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+        "pm.test('Corps contient un id', function () { pm.expect(pm.response.json()).to.have.property('id'); });"
+      ] } }]
+    },
+    {
+      "name": "Candidat - GET liste (via Gateway)",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{gateway}}/candidat", "host": ["{{gateway}}"], "path": ["candidat"] } },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+      ] } }]
+    },
+    {
+      "name": "Job - GET par ID (via Gateway)",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{gateway}}/jobs/1", "host": ["{{gateway}}"], "path": ["jobs", "1"] } },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Statut 200', function () { pm.response.to.have.status(200); });",
+        "pm.test('Corps contient un id', function () { pm.expect(pm.response.json()).to.have.property('id'); });"
+      ] } }]
+    },
+    {
+      "name": "Job - GET liste (via Gateway)",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{gateway}}/jobs", "host": ["{{gateway}}"], "path": ["jobs"] } },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Statut 200', function () { pm.response.to.have.status(200); });"
+      ] } }]
+    }
+  ]
+}
