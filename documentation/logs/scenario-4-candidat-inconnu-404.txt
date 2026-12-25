@@ -1,0 +1,7 @@
+# Scénario 4 : candidat inexistant
+POST http://localhost:8085/mic3/candidature/applications
+{"candidateId": 99, "jobId": 1, "motivation": "Candidat inconnu"}
+
+HTTP/1.1 404 
+{"type":"about:blank","title":"Not Found","status":404,"detail":"Candidat introuvable","instance":"/mic3/candidature/applications"}
+

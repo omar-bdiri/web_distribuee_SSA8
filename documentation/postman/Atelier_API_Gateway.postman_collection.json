@@ -1,0 +1,284 @@
+{
+    "info":  {
+                 "name":  "Atelier API Gateway",
+                 "description":  "Toutes les requêtes passent par la Gateway.",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "item":  [
+                 {
+                     "name":  "Candidat - liste",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test('Statut 200', () =\u003e pm.response.to.have.status(200));",
+                                                                   "pm.test('Ce n\\'est pas la réponse de repli', () =\u003e pm.expect(pm.response.json()).to.not.have.property('degraded'));"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{gateway}}/candidat",
+                                                 "host":  [
+                                                              "{{gateway}}"
+                                                          ],
+                                                 "path":  [
+                                                              "candidat"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "Candidat - par id",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test('Statut 200', () =\u003e pm.response.to.have.status(200));",
+                                                                   "pm.test('Le corps contient l\\'id 1', () =\u003e pm.expect(pm.response.json().id).to.eql(1));",
+                                                                   "pm.test('Ce n\\'est pas la réponse de repli', () =\u003e pm.expect(pm.response.json()).to.not.have.property('degraded'));"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{gateway}}/candidat/1",
+                                                 "host":  [
+                                                              "{{gateway}}"
+                                                          ],
+                                                 "path":  [
+                                                              "candidat",
+                                                              "1"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "Candidat - introuvable",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test('Statut 404', () =\u003e pm.response.to.have.status(404));"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{gateway}}/candidat/9999",
+                                                 "host":  [
+                                                              "{{gateway}}"
+                                                          ],
+                                                 "path":  [
+                                                              "candidat",
+                                                              "9999"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "Job - liste",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test('Statut 200', () =\u003e pm.response.to.have.status(200));"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{gateway}}/jobs",
+                                                 "host":  [
+                                                              "{{gateway}}"
+                                                          ],
+                                                 "path":  [
+                                                              "jobs"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "Job - par id",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test('Statut 200', () =\u003e pm.response.to.have.status(200));",
+                                                                   "pm.test('Le corps contient l\\'id 1', () =\u003e pm.expect(pm.response.json().id).to.eql(1));"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{gateway}}/jobs/1",
+                                                 "host":  [
+                                                              "{{gateway}}"
+                                                          ],
+                                                 "path":  [
+                                                              "jobs",
+                                                              "1"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "Candidature - hello",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test('Statut 200', () =\u003e pm.response.to.have.status(200));"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{gateway}}/mic3/candidature/hello",
+                                                 "host":  [
+                                                              "{{gateway}}"
+                                                          ],
+                                                 "path":  [
+                                                              "mic3",
+                                                              "candidature",
+                                                              "hello"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "Meeting - hello",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test('Statut 200', () =\u003e pm.response.to.have.status(200));"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{gateway}}/api/meetings/hello",
+                                                 "host":  [
+                                                              "{{gateway}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "meetings",
+                                                              "hello"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "Notification - hello",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test('Statut 200', () =\u003e pm.response.to.have.status(200));"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{gateway}}/api/notifications/hello",
+                                                 "host":  [
+                                                              "{{gateway}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "notifications",
+                                                              "hello"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 }
+             ],
+    "variable":  [
+                     {
+                         "key":  "gateway",
+                         "value":  "http://localhost:8088"
+                     }
+                 ]
+}
