@@ -1,0 +1,65 @@
+### 1. Sans token, par la Gateway
+GET http://localhost:8088/candidat
+Authorization : (aucune)
+=> HTTP 401
+
+### 2. Sans token, directement sur Candidat
+GET http://localhost:8081/api/candidates
+Authorization : (aucune)
+=> HTTP 401
+
+### 3. amine (user) lit
+GET http://localhost:8088/candidat
+Authorization : Bearer <token d'amine>
+=> HTTP 200
+[{"id":1,"firstname":"Leila","lastname":"Demo","email":"leila.demo@example.com","address":{"id":1,"street":"Avenue Habib Bourguiba","houseNumber":"12","zipCode":"1001","c...
+
+### 4. amine (user) supprime
+DELETE http://localhost:8088/candidat/1
+Authorization : Bearer <token d'amine>
+=> HTTP 403
+
+### 5. amine (user) supprime, directement sur Candidat
+DELETE http://localhost:8081/api/candidates/1
+Authorization : Bearer <token d'amine>
+=> HTTP 403
+
+### 6. ahmed (admin) ajoute
+POST http://localhost:8088/candidat
+Authorization : Bearer <token d'ahmed>
+=> HTTP 201
+{"id":3,"firstname":"Sami","lastname":"Test","email":"sami.test@example.com","address":null}
+
+### 7. ahmed (admin) supprime
+DELETE http://localhost:8088/candidat/3
+Authorization : Bearer <token d'ahmed>
+=> HTTP 204
+
+### 8. Token de service, sans rôle : candidats
+GET http://localhost:8088/candidat
+Authorization : Bearer <token du compte de service>
+=> HTTP 403
+
+### 9. Token de service, sans rôle : offres
+GET http://localhost:8088/jobs/1
+Authorization : Bearer <token du compte de service>
+=> HTTP 200
+{"id":1,"name":"Java Spring Boot Developer","description":"Build microservices with Spring Boot and Spring Cloud","available":true,"date":"2026-09-01","category":{"id":1,...
+
+### 10. amine lit un candidat à travers Candidature (Feign)
+GET http://localhost:8088/mic3/candidature/candidat/1
+Authorization : Bearer <token d'amine>
+=> HTTP 200
+{"id":1,"firstname":"Leila","lastname":"Demo","email":"leila.demo@example.com","address":{"id":1,"street":"Avenue Habib Bourguiba","houseNumber":"12","zipCode":"1001","ca...
+
+### 11. Candidature en direct, sans token
+GET http://localhost:8085/mic3/candidature/candidat/1
+Authorization : (aucune)
+=> HTTP 401
+{"type":"about:blank","title":"Unauthorized","status":401,"detail":"Token absent ou invalide","instance":"/mic3/candidature/candidat/1"}
+
+### 12. ahmed crée une offre
+POST http://localhost:8088/jobs
+Authorization : Bearer <token d'ahmed>
+=> HTTP 201
+{"id":10,"name":"Offre par la Gateway","description":"d","available":true,"date":"2026-11-16","category":{"id":1,"name":"Software Development","description":"Backend, fro...

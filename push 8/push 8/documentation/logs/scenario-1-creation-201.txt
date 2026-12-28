@@ -1,0 +1,8 @@
+# Scénario 1 : postuler
+POST http://localhost:8085/mic3/candidature/applications
+{"candidateId": 1, "jobId": 1, "motivation": "Je souhaite rejoindre une équipe Spring Cloud."}
+
+HTTP/1.1 201 
+Location: http://localhost:8085/mic3/candidature/applications/1
+{"id":1,"candidateId":1,"jobId":1,"motivation":"Je souhaite rejoindre une équipe Spring Cloud.","applicationDate":"2026-12-25"}
+

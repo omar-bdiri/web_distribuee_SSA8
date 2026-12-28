@@ -1,0 +1,7 @@
+# Scénario 2 : postuler une deuxième fois au même job
+POST http://localhost:8085/mic3/candidature/applications
+{"candidateId": 1, "jobId": 1, "motivation": "Je souhaite rejoindre une équipe Spring Cloud."}
+
+HTTP/1.1 409 
+{"type":"about:blank","title":"Conflict","status":409,"detail":"Ce candidat a déjà postulé à ce job","instance":"/mic3/candidature/applications"}
+
