@@ -1,0 +1,25 @@
+### docker compose ps
+NAME           IMAGE                       STATUS                   PORTS
+candidat       jobboard/candidat:1.0       Up 2 minutes             8081->8081/tcp
+canditature    jobboard/canditature:1.0    Up 2 minutes             8085->8085/tcp
+eureka         jobboard/eureka:1.0         Up 3 minutes (healthy)   8761->8761/tcp
+gateway        jobboard/gateway:1.0        Up 2 minutes             8088->8088/tcp
+job            jobboard/job:1.0            Up 2 minutes             8082->8082/tcp
+keycloak       jobboard/keycloak:1.0       Up 3 minutes             8089->8089/tcp
+meeting        jobboard/meeting:1.0        Up 2 minutes             8083->8083/tcp
+mysqldb        jobboard/mysqldb:1.0        Up 3 minutes (healthy)   3307->3306/tcp
+notification   jobboard/notification:1.0   Up 2 minutes             8084->8084/tcp
+rabbitmq       rabbitmq:4-management       Up 3 minutes (healthy)   5672->5672/tcp, 15672->15672/tcp
+
+### docker images
+REPOSITORY:TAG                                          SIZE
+jobboard/mysqldb:1.0                                    1.09GB
+jobboard/meeting:1.0                                    295MB
+jobboard/keycloak:1.0                                   718MB
+jobboard/gateway:1.0                                    546MB
+jobboard/candidat:1.0                                   596MB
+jobboard/canditature:1.0                                575MB
+jobboard/job:1.0                                        588MB
+jobboard/eureka:1.0                                     538MB
+jobboard/notification:1.0                               309MB
+rabbitmq:4-management                                   460MB

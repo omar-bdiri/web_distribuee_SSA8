@@ -1,0 +1,15 @@
+### Console de Job, Candidat est arrêté
+Notification envoyée à RabbitMQ : Nouvelle offre disponible : Data Scientist
+Notification envoyée à RabbitMQ : Nouvelle offre disponible : Ingénieur DevOps
+
+### Console de Candidat après son redémarrage
+===========================
+   NOUVELLE NOTIFICATION   
+===========================
+Nouvelle offre disponible : Data Scientist
+===========================
+===========================
+   NOUVELLE NOTIFICATION   
+===========================
+Nouvelle offre disponible : Ingénieur DevOps
+===========================

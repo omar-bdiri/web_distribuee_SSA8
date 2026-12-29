@@ -1,0 +1,69 @@
+{
+  "realm": "JobBoardKeycloack",
+  "enabled": true,
+  "sslRequired": "external",
+  "clients": [
+    {
+      "clientId": "gateway",
+      "name": "API Gateway",
+      "secret": "demo-gateway-secret",
+      "rootUrl": "http://localhost:8088",
+      "baseUrl": "http://localhost:8088",
+      "adminUrl": "http://localhost:8088",
+      "redirectUris": ["http://localhost:8088/*"],
+      "webOrigins": ["http://localhost:8088"],
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true
+    },
+    {
+      "clientId": "candidat-service",
+      "name": "Microservice Candidat",
+      "secret": "demo-candidat-secret",
+      "rootUrl": "http://localhost:8081",
+      "baseUrl": "http://localhost:8081",
+      "adminUrl": "http://localhost:8081",
+      "redirectUris": ["http://localhost:8081/*"],
+      "webOrigins": ["http://localhost:8081"],
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true
+    }
+  ],
+  "roles": {
+    "client": {
+      "gateway": [
+        { "name": "admin", "description": "Lire et modifier" },
+        { "name": "user", "description": "Lire" }
+      ],
+      "candidat-service": [
+        { "name": "admin", "description": "Lire et modifier" },
+        { "name": "user", "description": "Lire" }
+      ]
+    }
+  },
+  "users": [
+    {
+      "username": "ahmed",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "ahmed@example.com",
+      "firstName": "Ahmed",
+      "lastName": "Admin",
+      "credentials": [{ "type": "password", "value": "ahmed", "temporary": false }],
+      "clientRoles": { "gateway": ["admin"], "candidat-service": ["admin"] }
+    },
+    {
+      "username": "amine",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "amine@example.com",
+      "firstName": "Amine",
+      "lastName": "User",
+      "credentials": [{ "type": "password", "value": "amine", "temporary": false }],
+      "clientRoles": { "gateway": ["user"], "candidat-service": ["user"] }
+    }
+  ]
+}

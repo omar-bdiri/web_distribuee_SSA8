@@ -1,0 +1,33 @@
+package com.awd.job.config;
+
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Contact;
+import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
+import io.swagger.v3.oas.models.servers.Server;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.util.List;
+
+@Configuration
+public class OpenApiConfig {
+
+    @Bean
+    public OpenAPI jobOpenApi() {
+        return new OpenAPI()
+                // "Authorize" button of Swagger: paste a Keycloak access token
+                .components(new Components().addSecuritySchemes("keycloak",
+                        new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")))
+                .addSecurityItem(new SecurityRequirement().addList("keycloak"))
+                .info(new Info()
+                        .title("Job Microservice API")
+                        .version("1.0.0")
+                        .description("REST API to manage jobs and their categories " +
+                                "(one category has many jobs, each job belongs to exactly one category).")
+                        .contact(new Contact().name("Badia Abouhdid")))
+                .servers(List.of(new Server().url("/").description("Same address as this page (service or gateway)")));
+    }
+}

@@ -1,0 +1,9 @@
+### Console de Job
+Notification envoyée à RabbitMQ : Nouvelle offre disponible : Développeur Java
+
+### Console de Candidat
+===========================
+   NOUVELLE NOTIFICATION   
+===========================
+Nouvelle offre disponible : Développeur Java
+===========================

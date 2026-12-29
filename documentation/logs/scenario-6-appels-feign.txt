@@ -1,0 +1,8 @@
+# Scénario 6 : console de candidature
+
+2026-12-25T03:09:43.232+01:00 DEBUG 28504 --- [canditature] [nio-8085-exec-1] e.c.feignClient.CandidatClient           : [CandidatClient#findById] ---> GET http://CANDIDAT/mic1/candidates/1 HTTP/1.1
+2026-12-25T03:09:44.061+01:00 DEBUG 28504 --- [canditature] [nio-8085-exec-2] e.c.feignClient.CandidatClient           : [CandidatClient#findById] ---> GET http://CANDIDAT/mic1/candidates/1 HTTP/1.1
+2026-12-25T03:09:44.268+01:00 DEBUG 28504 --- [canditature] [nio-8085-exec-2] e.canditature.feignClient.JobClient      : [JobClient#findById] ---> GET http://JOB/api/jobs/1 HTTP/1.1
+2026-12-25T03:09:45.234+01:00 DEBUG 28504 --- [canditature] [nio-8085-exec-3] e.c.feignClient.CandidatClient           : [CandidatClient#findById] ---> GET http://CANDIDAT/mic1/candidates/1 HTTP/1.1
+2026-12-25T03:09:45.244+01:00 DEBUG 28504 --- [canditature] [nio-8085-exec-3] e.canditature.feignClient.JobClient      : [JobClient#findById] ---> GET http://JOB/api/jobs/1 HTTP/1.1
+2026-12-25T03:09:45.428+01:00 DEBUG 28504 --- [canditature] [nio-8085-exec-4] e.c.feignClient.CandidatClient           : [CandidatClient#findById] ---> GET http://CANDIDAT/mic1/candidates/1 HTTP/1.1

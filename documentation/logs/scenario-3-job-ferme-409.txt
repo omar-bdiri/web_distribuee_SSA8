@@ -1,0 +1,13 @@
+# Scénario 3 : fermer le job 2
+PATCH http://localhost:8082/api/jobs/2/availability?available=false
+
+HTTP/1.1 200 
+{"id":2,"name":"Angular Developer","description":"Develop web front-ends with Angular","available":false,"date":"2026-09-10","category":{"id":1,"name":"Software Development","description":"Backend, frontend and mobile development jobs"}}
+
+# Scénario 3 : postuler au job fermé
+POST http://localhost:8085/mic3/candidature/applications
+{"candidateId": 1, "jobId": 2, "motivation": "Offre fermée"}
+
+HTTP/1.1 409 
+{"type":"about:blank","title":"Conflict","status":409,"detail":"Ce job n'est plus disponible","instance":"/mic3/candidature/applications"}
+

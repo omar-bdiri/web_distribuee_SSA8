@@ -1,0 +1,150 @@
+# Same application without "build": the images come from Docker Hub (KillerCoda or another server)
+#   export DOCKER_USER=your_account
+#   docker compose -f docker-compose.hub.yml up -d
+
+name: jobboard
+
+# Limits the memory of each Java service
+x-java: &java
+  JAVA_TOOL_OPTIONS: -Xmx192m -XX:+UseSerialGC
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka
+
+services:
+  eureka:
+    image: ${DOCKER_USER:?set DOCKER_USER to your Docker Hub account}/eureka:1.0
+    container_name: eureka
+    ports:
+      - "8761:8761"
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx192m -XX:+UseSerialGC
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8761/eureka/apps"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mysqldb:
+    image: ${DOCKER_USER:?set DOCKER_USER to your Docker Hub account}/mysqldb:1.0
+    container_name: mysqldb
+    command: --innodb-buffer-pool-size=64M --performance-schema=OFF
+    ports:
+      - "3307:3306"   # 3306 is often used by XAMPP
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      # over TCP: refused while the first start is still running job_db.sql
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  keycloak:
+    image: ${DOCKER_USER:?set DOCKER_USER to your Docker Hub account}/keycloak:1.0
+    container_name: keycloak
+    command: start-dev --http-port=8089 --import-realm
+    ports:
+      - "8089:8089"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+
+  candidat:
+    image: ${DOCKER_USER:?set DOCKER_USER to your Docker Hub account}/candidat:1.0
+    container_name: candidat
+    ports:
+      - "8081:8081"
+    depends_on:
+      eureka: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      keycloak: { condition: service_started }
+    environment:
+      <<: *java
+      SPRING_RABBITMQ_HOST: rabbitmq
+      # The tokens say "localhost" (address used by the client), but the keys are read inside the network
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8089/realms/JobBoardKeycloack
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8089/realms/JobBoardKeycloack/protocol/openid-connect/certs
+
+  job:
+    image: ${DOCKER_USER:?set DOCKER_USER to your Docker Hub account}/job:1.0
+    container_name: job
+    ports:
+      - "8082:8082"
+    depends_on:
+      eureka: { condition: service_healthy }
+      mysqldb: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      candidat: { condition: service_started }   # candidat creates jobQueue
+    environment:
+      <<: *java
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/job_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+
+  canditature:
+    image: ${DOCKER_USER:?set DOCKER_USER to your Docker Hub account}/canditature:1.0
+    container_name: canditature
+    ports:
+      - "8085:8085"
+    depends_on:
+      eureka: { condition: service_healthy }
+      mysqldb: { condition: service_healthy }
+    environment:
+      <<: *java
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/candidature_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+
+  meeting:
+    image: ${DOCKER_USER:?set DOCKER_USER to your Docker Hub account}/meeting:1.0
+    container_name: meeting
+    ports:
+      - "8083:8083"
+    depends_on:
+      eureka: { condition: service_healthy }
+    environment:
+      INSTANCE_HOST: meeting
+      EUREKA_HOST: eureka
+
+  notification:
+    image: ${DOCKER_USER:?set DOCKER_USER to your Docker Hub account}/notification:1.0
+    container_name: notification
+    ports:
+      - "8084:8084"
+    depends_on:
+      eureka: { condition: service_healthy }
+    environment:
+      INSTANCE_HOST: notification
+      EUREKA_SERVER: http://eureka:8761/eureka
+
+  gateway:
+    image: ${DOCKER_USER:?set DOCKER_USER to your Docker Hub account}/gateway:1.0
+    container_name: gateway
+    ports:
+      - "8088:8088"
+    depends_on:
+      eureka: { condition: service_healthy }
+      keycloak: { condition: service_started }
+      candidat: { condition: service_started }
+      job: { condition: service_started }
+    environment:
+      <<: *java
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8089/realms/JobBoardKeycloack
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8089/realms/JobBoardKeycloack/protocol/openid-connect/certs
+
+volumes:
+  mysql_data:
