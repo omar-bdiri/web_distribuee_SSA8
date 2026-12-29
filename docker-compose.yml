@@ -1,0 +1,198 @@
+# JobBoard: the Symfony web site, the 7 services, MySQL, RabbitMQ and Keycloak
+#   docker compose up -d --build --wait      then open http://localhost:8000
+# DOCKER_USER: your Docker Hub account, only needed for "docker compose push"
+
+name: jobboard
+
+# Limits the memory of each Java service
+x-java: &java
+  JAVA_TOOL_OPTIONS: -Xmx192m -XX:+UseSerialGC
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka
+  # Services find each other after a few seconds instead of 30
+  EUREKA_CLIENT_REGISTRYFETCHINTERVALSECONDS: 5
+  SPRING_CLOUD_LOADBALANCER_CACHE_TTL: 5s
+
+services:
+  eureka:
+    build: ./backend/backend/microservices/eureka
+    image: ${DOCKER_USER:-jobboard}/eureka:2.0
+    container_name: eureka
+    ports:
+      - "8761:8761"
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx192m -XX:+UseSerialGC
+      EUREKA_SERVER_USEREADONLYRESPONSECACHE: "false"
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8761/eureka/apps"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mysqldb:
+    build: ./backend/backend/microservices/job/database
+    image: ${DOCKER_USER:-jobboard}/mysqldb:2.0
+    container_name: mysqldb
+    command: --innodb-buffer-pool-size=64M --performance-schema=OFF
+    ports:
+      - "3307:3306"   # 3306 is often used by XAMPP
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      # over TCP: refused while the first start is still running job_db.sql
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  keycloak:
+    build: ./keycloak
+    image: ${DOCKER_USER:-jobboard}/keycloak:2.0
+    container_name: keycloak
+    command: start-dev --http-port=8089 --import-realm
+    ports:
+      - "8089:8089"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # Every token says "localhost:8089", even when the web site asks for it inside the network
+      KC_HOSTNAME: http://localhost:8089
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+
+  candidat:
+    build: ./backend/backend/microservices/candidat
+    image: ${DOCKER_USER:-jobboard}/candidat:2.0
+    container_name: candidat
+    ports:
+      - "8081:8081"
+    depends_on:
+      eureka: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      keycloak: { condition: service_started }
+    environment:
+      <<: *java
+      SPRING_RABBITMQ_HOST: rabbitmq
+      # The tokens say "localhost" (address used by the client), but the keys are read inside the network
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8089/realms/JobBoardKeycloack
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8089/realms/JobBoardKeycloack/protocol/openid-connect/certs
+
+  job:
+    build: ./backend/backend/microservices/job
+    image: ${DOCKER_USER:-jobboard}/job:2.0
+    container_name: job
+    ports:
+      - "8082:8082"
+    depends_on:
+      eureka: { condition: service_healthy }
+      mysqldb: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      candidat: { condition: service_started }   # candidat creates jobQueue
+    environment:
+      <<: *java
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/job_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+
+  canditature:
+    build: ./backend/backend/microservices/canditature
+    image: ${DOCKER_USER:-jobboard}/canditature:2.0
+    container_name: canditature
+    ports:
+      - "8085:8085"
+    depends_on:
+      eureka: { condition: service_healthy }
+      mysqldb: { condition: service_healthy }
+    environment:
+      <<: *java
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/candidature_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    healthcheck:
+      # Ready when it has found candidat and job in Eureka: before that, nobody can apply
+      test: ["CMD-SHELL", "h=$$(curl -fs http://localhost:8085/actuator/health) && echo $$h | grep -q '\"job\"' && echo $$h | grep -q '\"candidat\"'"]
+      interval: 5s
+      timeout: 10s
+      retries: 80
+
+  meeting:
+    build: ./backend/backend/microservices/meeting
+    image: ${DOCKER_USER:-jobboard}/meeting:2.0
+    container_name: meeting
+    ports:
+      - "8083:8083"
+    depends_on:
+      eureka: { condition: service_healthy }
+    environment:
+      INSTANCE_HOST: meeting
+      EUREKA_HOST: eureka
+
+  notification:
+    build: ./backend/backend/microservices/notification
+    image: ${DOCKER_USER:-jobboard}/notification:2.0
+    container_name: notification
+    ports:
+      - "8084:8084"
+    depends_on:
+      eureka: { condition: service_healthy }
+    environment:
+      INSTANCE_HOST: notification
+      EUREKA_SERVER: http://eureka:8761/eureka
+
+  gateway:
+    build: ./backend/backend/microservices/gateway
+    image: ${DOCKER_USER:-jobboard}/gateway:2.0
+    container_name: gateway
+    ports:
+      - "8088:8088"
+    depends_on:
+      eureka: { condition: service_healthy }
+      keycloak: { condition: service_started }
+      candidat: { condition: service_started }
+      job: { condition: service_started }
+    environment:
+      <<: *java
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8089/realms/JobBoardKeycloack
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8089/realms/JobBoardKeycloack/protocol/openid-connect/certs
+
+  # Web site: talks only to Keycloak (login) and to the gateway (data)
+  frontend:
+    build: ./frontend
+    image: ${DOCKER_USER:-jobboard}/frontend:2.0
+    container_name: frontend
+    ports:
+      - "8000:80"
+    depends_on:
+      eureka: { condition: service_healthy }
+      keycloak: { condition: service_started }
+      gateway: { condition: service_started }
+      canditature: { condition: service_started }
+    environment:
+      APP_SECRET: demo-secret-change-me
+      KEYCLOAK_URL: http://keycloak:8089/realms/JobBoardKeycloack
+      KEYCLOAK_CLIENT_ID: jobboard-web
+      KEYCLOAK_CLIENT_SECRET: demo-web-secret
+      GATEWAY_URL: http://gateway:8088
+      EUREKA_URL: http://eureka:8761
+    healthcheck:
+      # The home page answers 200 only when Keycloak, the gateway and job are ready
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost/"]
+      interval: 5s
+      timeout: 10s
+      retries: 80
+
+volumes:
+  mysql_data:

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="vendor/autoload.php" colors="true" cacheDirectory=".phpunit.cache">
+  <php>
+    <server name="APP_ENV" value="test" force="true"/>
+    <server name="KERNEL_CLASS" value="App\Kernel"/>
+    <env name="APP_SECRET" value="test"/>
+    <env name="KEYCLOAK_URL" value="http://keycloak/realm"/>
+    <env name="KEYCLOAK_CLIENT_ID" value="jobboard-web"/>
+    <env name="KEYCLOAK_CLIENT_SECRET" value="test"/>
+    <env name="GATEWAY_URL" value="http://gateway"/>
+    <env name="EUREKA_URL" value="http://eureka"/>
+  </php>
+  <testsuites><testsuite name="Site"><directory>tests</directory></testsuite></testsuites>
+</phpunit>

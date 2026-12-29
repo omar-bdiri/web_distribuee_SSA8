@@ -1,0 +1,11 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    bind:
+      string $keycloakUrl: '%env(KEYCLOAK_URL)%'
+      string $clientId: '%env(KEYCLOAK_CLIENT_ID)%'
+      string $clientSecret: '%env(KEYCLOAK_CLIENT_SECRET)%'
+      string $gatewayUrl: '%env(GATEWAY_URL)%'
+      string $eurekaUrl: '%env(EUREKA_URL)%'
+  App\: { resource: '../src/', exclude: '../src/Kernel.php' }

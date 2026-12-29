@@ -1,0 +1,1 @@
+{% extends 'base.html.twig' %}{% block body %}<h1>My applications</h1><section class="cards">{% for a in applications %}<article><h2>{{ jobs[a.jobId].name|default('Job no longer available') }}</h2><p>{{ a.motivation }}</p><span>Submitted</span><small>{{ a.applicationDate }}</small></article>{% else %}<p>No applications yet.</p>{% endfor %}</section>{% endblock %}

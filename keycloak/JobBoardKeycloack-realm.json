@@ -1,0 +1,113 @@
+{
+  "realm": "JobBoardKeycloack",
+  "enabled": true,
+  "sslRequired": "external",
+  "clients": [
+    {
+      "clientId": "gateway",
+      "name": "API Gateway",
+      "secret": "demo-gateway-secret",
+      "rootUrl": "http://localhost:8088",
+      "baseUrl": "http://localhost:8088",
+      "adminUrl": "http://localhost:8088",
+      "redirectUris": ["http://localhost:8088/*"],
+      "webOrigins": ["http://localhost:8088"],
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true
+    },
+    {
+      "clientId": "candidat-service",
+      "name": "Microservice Candidat",
+      "secret": "demo-candidat-secret",
+      "rootUrl": "http://localhost:8081",
+      "baseUrl": "http://localhost:8081",
+      "adminUrl": "http://localhost:8081",
+      "redirectUris": ["http://localhost:8081/*"],
+      "webOrigins": ["http://localhost:8081"],
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true
+    },
+    {
+      "clientId": "jobboard-web",
+      "name": "Site web Symfony",
+      "secret": "demo-web-secret",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true
+    }
+  ],
+  "roles": {
+    "client": {
+      "jobboard-web": [
+        { "name": "candidate", "description": "Postuler" },
+        { "name": "company", "description": "Publier des offres" },
+        { "name": "admin", "description": "Tableau de bord" }
+      ],
+      "gateway": [
+        { "name": "admin", "description": "Lire et modifier" },
+        { "name": "user", "description": "Lire" }
+      ],
+      "candidat-service": [
+        { "name": "admin", "description": "Lire et modifier" },
+        { "name": "user", "description": "Lire" }
+      ]
+    }
+  },
+  "users": [
+    {
+      "username": "admin@jobboard.local",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "admin@jobboard.local",
+      "firstName": "System",
+      "lastName": "Admin",
+      "credentials": [{ "type": "password", "value": "password", "temporary": false }],
+      "clientRoles": { "jobboard-web": ["admin"], "gateway": ["admin"], "candidat-service": ["admin"] }
+    },
+    {
+      "username": "recruiter@jobboard.local",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "recruiter@jobboard.local",
+      "firstName": "Robin",
+      "lastName": "Recruiter",
+      "credentials": [{ "type": "password", "value": "password", "temporary": false }],
+      "clientRoles": { "jobboard-web": ["company"], "gateway": ["admin"], "candidat-service": ["user"] }
+    },
+    {
+      "username": "candidate@jobboard.local",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "candidate@jobboard.local",
+      "firstName": "Casey",
+      "lastName": "Candidate",
+      "credentials": [{ "type": "password", "value": "password", "temporary": false }],
+      "clientRoles": { "jobboard-web": ["candidate"], "gateway": ["user"], "candidat-service": ["user"] }
+    },
+    {
+      "username": "ahmed",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "ahmed@example.com",
+      "firstName": "Ahmed",
+      "lastName": "Admin",
+      "credentials": [{ "type": "password", "value": "ahmed", "temporary": false }],
+      "clientRoles": { "gateway": ["admin"], "candidat-service": ["admin"] }
+    },
+    {
+      "username": "amine",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "amine@example.com",
+      "firstName": "Amine",
+      "lastName": "User",
+      "credentials": [{ "type": "password", "value": "amine", "temporary": false }],
+      "clientRoles": { "gateway": ["user"], "candidat-service": ["user"] }
+    }
+  ]
+}
